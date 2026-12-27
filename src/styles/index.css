@@ -1,0 +1,69 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+    color: #1e293b;
+    background-color: #fff8f2;
+    scroll-padding-top: 6rem;
+  }
+
+  :where(a, button, summary):focus-visible {
+    outline: 3px solid #e85a28;
+    outline-offset: 3px;
+  }
+
+  h1, h2 {
+    letter-spacing: -0.035em;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-duration: 0s !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+  }
+}
+
+@layer components {
+  .page-width {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10;
+  }
+
+  .action-link {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-bold text-white shadow-sm transition hover:bg-primary-hover active:scale-[0.98];
+  }
+
+  .dish-strip {
+    @apply grid auto-cols-[calc((100%-1.5rem)/3)] grid-flow-col gap-3 overflow-x-auto py-3 sm:auto-cols-[calc((100%-3rem)/4)] sm:gap-4 lg:auto-cols-[calc((100%-6.25rem)/6)] lg:gap-5;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .dish-strip::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer utilities {
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}

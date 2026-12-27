@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 420" fill="none">
+  <circle cx="240" cy="210" r="185" fill="#FFE8D9" />
+  <circle cx="240" cy="210" r="158" stroke="#FF6B35" stroke-width="4" stroke-dasharray="14 12" />
+  <circle cx="240" cy="210" r="136" fill="#FFFFFF" />
+  <circle cx="240" cy="210" r="112" fill="#FFF8F2" stroke="#E2E8F0" stroke-width="2" />
+  <!-- Stylized rice / noodle bowl composition -->
+  <ellipse cx="205" cy="230" rx="54" ry="44" fill="#FFEDD5" />
+  <path d="M168 220C180 202 204 198 224 208C236 214 242 228 238 242C225 256 190 258 170 244C162 238 162 228 168 220Z" fill="#FB923C" />
+  <path d="M182 214C196 206 216 210 226 222" stroke="#EA580C" stroke-width="3" stroke-linecap="round" />
+  <path d="M178 230C194 224 214 228 226 238" stroke="#EA580C" stroke-width="3" stroke-linecap="round" />
+  <!-- Greens -->
+  <circle cx="275" cy="176" r="24" fill="#86EFAC" />
+  <circle cx="294" cy="196" r="20" fill="#4ADE80" />
+  <circle cx="260" cy="194" r="18" fill="#22C55E" />
+  <!-- Cherry tomatoes -->
+  <circle cx="276" cy="242" r="14" fill="#EF4444" />
+  <circle cx="272" cy="238" r="4" fill="#FCA5A5" />
+  <circle cx="250" cy="260" r="12" fill="#EF4444" />
+  <circle cx="247" cy="257" r="3" fill="#FCA5A5" />
+  <!-- Grilled protein slices -->
+  <rect x="172" y="154" width="64" height="24" rx="12" transform="rotate(-18 172 154)" fill="#FF6B35" />
+  <rect x="182" y="176" width="60" height="22" rx="11" transform="rotate(-12 182 176)" fill="#E85A28" />
+  <!-- Sesame seeds -->
+  <circle cx="195" cy="156" r="2.5" fill="#FFF8F2" />
+  <circle cx="212" cy="152" r="2.5" fill="#FFF8F2" />
+  <circle cx="204" cy="178" r="2.5" fill="#FFF8F2" />
+  <circle cx="220" cy="176" r="2.5" fill="#FFF8F2" />
+  <!-- Chopsticks -->
+  <path d="M312 110L390 198" stroke="#1E293B" stroke-width="6" stroke-linecap="round" />
+  <path d="M332 96L406 184" stroke="#334155" stroke-width="6" stroke-linecap="round" />
+  <!-- Floating spice dots -->
+  <circle cx="90" cy="128" r="8" fill="#F59E0B" />
+  <circle cx="388" cy="296" r="10" fill="#16A34A" opacity="0.85" />
+  <circle cx="104" cy="306" r="6" fill="#FF6B35" />
+</svg>
