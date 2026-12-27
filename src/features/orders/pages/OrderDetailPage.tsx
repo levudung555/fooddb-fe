@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { isAxiosError } from "axios";
 import {
   AlertCircle,
   ArrowLeft,
   CheckCircle2,
   Clock,
+  CreditCard,
   Package,
   Truck,
   XCircle,
@@ -13,6 +15,7 @@ import { EndpointNotice } from "@/components/common/EndpointNotice";
 import { FoodImage } from "@/components/common/FoodImage";
 import { OrderStatusBadge } from "@/components/common/OrderStatusBadge";
 import { PaymentStatusBadge } from "@/components/common/PaymentStatusBadge";
+import { Button } from "@/components/ui/Button";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { Modal } from "@/components/ui/Modal";
@@ -22,6 +25,7 @@ import { formatCurrency } from "@/utils/formatCurrency";
 import { formatDateTime } from "@/utils/formatDate";
 import { getErrorMessage } from "@/utils/getErrorMessage";
 import {
+  useMockPaymentMutation,
   useOrderDetailQuery,
   useOrderItemDetailQuery,
 } from "../hooks/useOrders";
@@ -46,6 +50,7 @@ export function OrderDetailPage() {
 
   const orderQuery = useOrderDetailQuery(orderId);
   const orderItemQuery = useOrderItemDetailQuery(selectedOrderItemId);
+  const paymentMutation = useMockPaymentMutation(orderId);
 
   if (orderQuery.isLoading) {
     return (
@@ -83,6 +88,13 @@ export function OrderDetailPage() {
   const currentStepIndex = ORDER_FLOW_STEPS.findIndex(
     (step) => step.status === order.orderStatus,
   );
+  const canPay =
+    order.paymentStatus === "PENDING" &&
+    order.orderStatus !== "CANCELLED" &&
+    order.orderStatus !== "FAILED";
+  const paymentEndpointUnavailable =
+    isAxiosError(paymentMutation.error) &&
+    paymentMutation.error.response?.status === 404;
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
@@ -180,14 +192,55 @@ export function OrderDetailPage() {
         </div>
       </div>
 
-      {/* Thông báo thanh toán khi đang PENDING */}
-      {order.paymentStatus === "PENDING" ? (
-        <div className="mt-6">
-          <EndpointNotice
-            title="Đơn hàng đang chờ thanh toán"
-            description="Thanh toán trực tuyến qua VNPay hiện chưa khả dụng."
-          />
-        </div>
+      {canPay ? (
+        <section className="mt-6 rounded-2xl border border-primary/20 bg-primary-soft/40 p-5 shadow-card">
+          <div className="flex items-start gap-3">
+            <CreditCard className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+            <div>
+              <h2 className="font-bold text-ink">Thanh toán đơn hàng</h2>
+              <p className="mt-1 text-sm text-secondary">
+                Đây là thanh toán mô phỏng, không trừ tiền thật. Chọn kết quả để kiểm tra luồng thanh toán.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Button
+              disabled={paymentMutation.isPending}
+              isLoading={paymentMutation.isPending}
+              onClick={() => paymentMutation.mutate({ orderId, success: true })}
+            >
+              Mô phỏng thanh toán thành công
+            </Button>
+            <Button
+              variant="outline"
+              disabled={paymentMutation.isPending}
+              onClick={() => paymentMutation.mutate({ orderId, success: false })}
+            >
+              Mô phỏng thanh toán thất bại
+            </Button>
+          </div>
+
+          {paymentMutation.isError ? (
+            paymentEndpointUnavailable ? (
+              <div className="mt-4">
+                <EndpointNotice
+                  title="Backend chưa bật thanh toán mô phỏng"
+                  description="Hãy chạy backend với profile mock-payment rồi thử lại."
+                  onRetry={() => {
+                    if (paymentMutation.variables) {
+                      paymentMutation.mutate(paymentMutation.variables);
+                    }
+                  }}
+                />
+              </div>
+            ) : (
+              <p role="alert" className="mt-3 text-sm font-medium text-error">
+                {getErrorMessage(paymentMutation.error, "Không thể xử lý thanh toán.")}
+              </p>
+            )
+          ) : null}
+        </section>
       ) : null}
 
       {/* Danh sách món trong đơn (dùng đơn giá snapshot tại thời điểm đặt hàng) */}

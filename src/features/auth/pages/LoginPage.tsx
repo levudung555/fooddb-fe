@@ -28,6 +28,7 @@ const loginSchema = z.object({
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
+const GOOGLE_LOGIN_REDIRECT_KEY = "bepngon_google_login_redirect";
 
 interface LocationState {
   from?: {
@@ -62,7 +63,7 @@ export function LoginPage() {
   const locationState = location.state as LocationState | null;
   const redirectTarget = locationState?.from
     ? `${locationState.from.pathname}${locationState.from.search ?? ""}`
-    : null;
+    : readGoogleLoginRedirect();
 
   if (isAuthenticated && currentUser) {
     if (hasAdminRole(currentUser)) {
@@ -94,6 +95,16 @@ export function LoginPage() {
     : null;
 
   function startGoogleLogin() {
+    try {
+      if (redirectTarget) {
+        sessionStorage.setItem(GOOGLE_LOGIN_REDIRECT_KEY, redirectTarget);
+      } else {
+        sessionStorage.removeItem(GOOGLE_LOGIN_REDIRECT_KEY);
+      }
+    } catch {
+      // Tiếp tục đăng nhập nếu trình duyệt chặn sessionStorage.
+    }
+
     setIsRedirectingToGoogle(true);
     const apiUrl = new URL(APP_CONFIG.apiBaseUrl, window.location.origin);
     const backendBasePath = apiUrl.pathname.replace(/\/api\/?$/, "");
@@ -199,6 +210,15 @@ export function LoginPage() {
       </p>
     </div>
   );
+}
+
+function readGoogleLoginRedirect(): string | null {
+  try {
+    const target = sessionStorage.getItem(GOOGLE_LOGIN_REDIRECT_KEY);
+    return target?.startsWith("/") && !target.startsWith("//") ? target : null;
+  } catch {
+    return null;
+  }
 }
 
 function GoogleLogo() {

@@ -4,6 +4,8 @@ import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { hasAdminRole } from "@/stores/authStore";
 import { useGoogleLoginExchange } from "../hooks/useAuth";
 
+const GOOGLE_LOGIN_REDIRECT_KEY = "bepngon_google_login_redirect";
+
 export function GoogleLoginCallbackPage() {
   const navigate = useNavigate();
   const exchange = useGoogleLoginExchange();
@@ -18,7 +20,11 @@ export function GoogleLoginCallbackPage() {
 
     completeGoogleLogin()
       .then((loginData) => {
-        navigate(hasAdminRole(loginData.user) ? "/admin" : "/", { replace: true });
+        const target = consumeGoogleLoginRedirect();
+        navigate(
+          hasAdminRole(loginData.user) ? "/admin" : target ?? "/",
+          { replace: true },
+        );
       })
       .catch(() => {
         navigate("/login?googleLogin=failed", { replace: true });
@@ -30,4 +36,14 @@ export function GoogleLoginCallbackPage() {
       <LoadingSpinner label="Đang hoàn tất đăng nhập Google..." />
     </div>
   );
+}
+
+function consumeGoogleLoginRedirect(): string | null {
+  try {
+    const target = sessionStorage.getItem(GOOGLE_LOGIN_REDIRECT_KEY);
+    sessionStorage.removeItem(GOOGLE_LOGIN_REDIRECT_KEY);
+    return target?.startsWith("/") && !target.startsWith("//") ? target : null;
+  } catch {
+    return null;
+  }
 }

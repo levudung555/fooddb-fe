@@ -31,3 +31,16 @@ export interface UpdateOrderStatusRequest {
   id: number;
   orderStatus: OrderStatus;
 }
+
+export interface MockPaymentRequest {
+  orderId: number;
+  success: boolean;
+}
+
+export interface PaymentResult {
+  orderId: number;
+  transactionId: string;
+  amount: number;
+  paymentStatus: PaymentStatus;
+  paymentId: number;
+}

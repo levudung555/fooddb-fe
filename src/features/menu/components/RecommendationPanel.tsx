@@ -8,7 +8,6 @@ import { useRecommendationMutation } from "../hooks/useRecommendations";
 
 export function RecommendationPanel() {
   const [prompt, setPrompt] = useState("");
-  const [sharePrompt, setSharePrompt] = useState(false);
   const authenticated = useAuthStore((state) => state.isAuthenticated);
   const recommendation = useRecommendationMutation();
   const categories = useCategoriesQuery();
@@ -19,7 +18,7 @@ export function RecommendationPanel() {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!prompt.trim()) return;
-    recommendation.mutate({ prompt: prompt.trim(), sharePrompt });
+    recommendation.mutate({ prompt: prompt.trim(), sharePrompt: false });
   }
 
   return (
@@ -45,15 +44,6 @@ export function RecommendationPanel() {
             className="min-h-20 w-full rounded-xl border border-border bg-white p-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <label className="flex items-start gap-2 text-xs leading-relaxed text-secondary">
-              <input
-                type="checkbox"
-                checked={sharePrompt}
-                onChange={(event) => setSharePrompt(event.target.checked)}
-                className="mt-0.5 accent-primary"
-              />
-              Cho phép chia sẻ yêu cầu này với Gemini để tạo gợi ý
-            </label>
             <button
               type="submit"
               disabled={!prompt.trim() || recommendation.isPending}

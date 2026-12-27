@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { authApi } from "@/features/auth/api/authApi";
+import { GoogleLoginCallbackPage } from "@/features/auth/pages/GoogleLoginCallbackPage";
 import axiosClient from "@/services/axiosClient";
 import { LoginPage } from "@/features/auth/pages/LoginPage";
 import { AdminRoute } from "@/routes/AdminRoute";
@@ -54,6 +55,43 @@ describe("Phân quyền Route & Đăng nhập", () => {
     );
     expect(response.data?.token).toBe("jwt-token");
     post.mockRestore();
+  });
+
+  it("quay lại trang đơn đã mở trước khi đăng nhập Google", async () => {
+    sessionStorage.setItem("bepngon_google_login_redirect", "/orders/37");
+    vi.spyOn(authApi, "exchangeGoogleLogin").mockResolvedValue({
+      statusCode: 200,
+      message: "Đăng nhập Google thành công",
+      data: {
+        token: "google-jwt-token",
+        tokenType: "Bearer",
+        expiresIn: 86400,
+        user: {
+          id: 7,
+          name: "Người dùng Google",
+          email: "google@example.com",
+          isActive: true,
+          roles: ["USER"],
+        },
+      },
+    });
+
+    render(
+      <QueryClientProvider client={createTestQueryClient()}>
+        <MemoryRouter initialEntries={["/auth/google/callback"]}>
+          <Routes>
+            <Route
+              path="/auth/google/callback"
+              element={<GoogleLoginCallbackPage />}
+            />
+            <Route path="/orders/:id" element={<div>Đơn hàng đã mở từ email</div>} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    expect(await screen.findByText("Đơn hàng đã mở từ email")).toBeInTheDocument();
+    expect(sessionStorage.getItem("bepngon_google_login_redirect")).toBeNull();
   });
 
   it("chuyển hướng người dùng chưa đăng nhập khỏi ProtectedRoute sang /login", () => {

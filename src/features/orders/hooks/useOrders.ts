@@ -3,9 +3,11 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { cartQueryKeys } from "@/features/cart/hooks/useCart";
 import type { OrderStatus } from "@/types/api.types";
+import { paymentApi } from "../api/paymentApi";
 import { orderApi } from "../api/orderApi";
 import type {
   AdminOrdersParams,
+  MockPaymentRequest,
   UpdateOrderStatusRequest,
 } from "../types/order.types";
 
@@ -133,6 +135,22 @@ export function useUpdateOrderStatusMutation() {
       toast.success(
         response.message || "Cập nhật trạng thái đơn hàng thành công",
       );
+    },
+  });
+}
+
+export function useMockPaymentMutation(orderId: number) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    retry: false,
+    mutationFn: (payload: MockPaymentRequest) => paymentApi.simulate(payload),
+    onSuccess: (response) => {
+      void queryClient.invalidateQueries({
+        queryKey: orderQueryKeys.detail(orderId),
+      });
+      void queryClient.invalidateQueries({ queryKey: orderQueryKeys.myOrders });
+      toast.success(response.message || "Đã ghi nhận kết quả thanh toán mô phỏng");
     },
   });
 }
